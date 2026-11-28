@@ -1,0 +1,8 @@
+# Gradle and Android Studio output; the SDK path is machine-specific
+.gradle/
+build/
+local.properties
+.idea/
+*.apk
+# Staged by stage.py: contains the UI copy and your device IDs
+app/src/main/assets/

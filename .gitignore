@@ -17,3 +17,11 @@ __pycache__/
 *.pyc
 .idea/
 .vscode/
+
+# Android TV build output (see android-tv/README.md)
+android-tv/build/
+android-tv/app/build/
+android-tv/.gradle/
+android-tv/local.properties
+# staged copy of web/ and config.json (contains device IDs); see android-tv/stage.py
+android-tv/app/src/main/assets/

@@ -1,11 +1,30 @@
-// fresh4k TV transport. Loaded before web/app.js in the TV build only.
+// fresh4k TV transport. Loaded before web/app.js in the TV builds (LG webOS and Android).
 // app.js calls fkTransport in place of its /api/ XHR calls, and reads the
 // key map instead of MAG key codes.
 (function () {
   'use strict';
   var SVC = 'luna://com.fresh4k.app.service';
 
+  // Android build (android-tv/): the portal client runs in the app, behind the fkNative
+  // bridge. Replies come back through window.fkResolve with the same { data } shape.
+  var nativeCalls = {}, nativeId = 0;
+  window.fkResolve = function (id, text) {
+    var cb = nativeCalls[id];
+    delete nativeCalls[id];
+    if (!cb) return;
+    var r;
+    try { r = JSON.parse(text); } catch (e) { return cb('bad reply from the app'); }
+    if (!r.ok) return cb(r.error || 'service error');
+    cb(null, { returnValue: true, data: r.data });
+  };
+  function nativeCall(method, params, cb) {
+    var id = ++nativeId;
+    nativeCalls[id] = cb;
+    fkNative.call(id, method, JSON.stringify(params || {}));
+  }
+
   function call(method, params, cb) {
+    if (window.fkNative) return nativeCall(method, params, cb);
     if (!window.webOS || !webOS.service) return cb('webOS.service not available');
     webOS.service.request(SVC, {
       method: method, parameters: params,
@@ -122,7 +141,7 @@
 
   // On-screen hints: app.js writes them, with the TV's names for the buttons.
   // On this TV, Stop is the key that goes back (see the key map below).
-  window.fkLabels = { back: 'STOP' };
+  window.fkLabels = { back: window.fkNative ? 'BACK' : 'STOP' };
 
   // webOS remote -> the key codes app.js uses (K.* in app.js).
   window.fkKeyMap = {

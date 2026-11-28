@@ -1,0 +1,32 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Copies web/ and config.json into app/src/main/assets before every build (see stage.py).
+def stageWeb = tasks.register('stageWeb', Exec) {
+    workingDir rootProject.projectDir
+    commandLine 'python3', new File(rootProject.projectDir, 'stage.py').absolutePath
+}
+tasks.named('preBuild') { dependsOn stageWeb }
+
+android {
+    namespace 'com.fresh4k.androidtv'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.fresh4k.androidtv'
+        minSdk 21          // Android 5.0, the oldest Android TV still in use
+        targetSdk 34
+        versionCode 1
+        versionName '0.1.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // org.json is part of the Android framework; nothing else is needed.
+}
